@@ -157,16 +157,15 @@ The pipeline is deployed as a **Databricks Job** with the notebooks wired togeth
 Settingup → Ingestion → Bronze_Layer → Data_Quality → 03_silver → 04_Gold_Layer
 ```
 
-The job can be scheduled (e.g., daily) to refresh the full Bronze → Silver → Gold pipeline from the latest files in the raw volume.
+The job is configured with a **file-arrival trigger** rather than a fixed time schedule: it watches the raw landing location (`/Volumes/olist_catalog/raw/raw_files/`) and automatically fires the full Bronze → Silver → Gold pipeline as soon as a new file matching the expected schema is placed there — so the lakehouse refreshes on new data arrival instead of waiting for a nightly run.
 
 ---
 
 ## How to Run
 
-1. Upload the 9 source CSVs into `/Volumes/olist_catalog/raw/raw_files/`.
-2. Run `Settingup.py` once to create the catalog, schemas, and volumes.
-3. Run `04_Gold_Layer.py` — its `%run` chain will automatically execute Silver → Data Quality → Bronze → Ingestion in order, or run the Databricks Job configured with the same task sequence.
-4. Query the Gold tables (`olist_catalog.gold.dim_customers`, `dim_seller`, `dim_product`, `dim_date`, `fact_orders`) from a notebook, SQL warehouse, or BI tool.
+1. Upload the 9 source CSVs into `/Volumes/olist_catalog/raw/raw_files/`. This alone kicks off the pipeline — the Databricks Job is set to trigger automatically on new file arrival at that path, matching the expected file schema.
+2. Alternatively, run `Settingup.py` once (only needed the first time, to create the catalog, schemas, and volumes) then trigger the job manually or run `04_Gold_Layer.py` directly — its `%run` chain will execute Silver → Data Quality → Bronze → Ingestion in order.
+3. Query the Gold tables (`olist_catalog.gold.dim_customers`, `dim_seller`, `dim_product`, `dim_date`, `fact_orders`) from a notebook, SQL warehouse, or BI tool once the run completes.
 
 ---
 
