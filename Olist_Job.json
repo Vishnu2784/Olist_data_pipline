@@ -1,0 +1,60 @@
+resources:
+  jobs:
+    Firts_Job_Demo:
+      name: Firts_Job_Demo
+      tasks:
+        - task_key: Ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/<username>/Retail_Sales_Olist/01_Ingestion/Ingestion
+          source: WORKSPACE
+          email_notifications:
+            on_start:
+              - <your-email-placeholder>
+            on_success:
+              - <your-email-placeholder>
+            on_failure:
+              - <your-email-placeholder>
+
+        - task_key: Bronze_layer
+          depends_on:
+            - task_key: Ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/<username>/Retail_Sales_Olist/02_bronze/Bronze_Layer
+          source: WORKSPACE
+          email_notifications:
+            on_start:
+              - <your-email-placeholder>
+            on_success:
+              - <your-email-placeholder>
+            on_failure:
+              - <your-email-placeholder>
+
+        - task_key: Data_Quality_check
+          depends_on:
+            - task_key: Bronze_layer
+          notebook_task:
+            notebook_path: /Workspace/Users/<username>/Retail_Sales_Olist/05_Data_quality/Data_Quality
+          source: WORKSPACE
+
+        - task_key: Silver_layer
+          depends_on:
+            - task_key: Data_Quality_check
+          notebook_task:
+            notebook_path: /Workspace/Users/<username>/Retail_Sales_Olist/03_silver/03_Silver_Layer
+          source: WORKSPACE
+
+        - task_key: Gold_Layer
+          depends_on:
+            - task_key: Silver_layer
+          notebook_task:
+            notebook_path: /Workspace/Users/<username>/Retail_Sales_Olist/04_Gold/04_Gold_Layer
+          source: WORKSPACE
+
+      git_source:
+        git_url: https://github.com/Vishnu2784/Olist_data_pipline/tree/main/Retail_Sales_Olist
+        git_provider: gitHub
+        git_branch: main
+
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
